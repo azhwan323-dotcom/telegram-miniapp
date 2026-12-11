@@ -3,289 +3,528 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CASES US — Mini App</title>
+  <title>CASES US — مینی‌اپ فروشگاه پابجی</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #131b33;
+      --bg: #090e1a;
+      --card: #121b30;
+      --card-2: #18233d;
       --accent: #3b82f6;
       --accent-2: #8b5cf6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --ok: #22c55e;
       --border: rgba(255,255,255,0.09);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1d2951, var(--bg) 60%);
+      background: radial-gradient(circle at top, #1b2a52, var(--bg) 58%);
       color: var(--text);
       min-height: 100vh;
-      padding: 14px 14px 86px;
+      padding: 12px 12px 86px;
     }
     .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .badge {
-      font-size: 12px;
-      background: rgba(59,130,246,0.18);
-      color: #93c5fd;
+    .pill {
+      font-size: 11px;
       padding: 4px 10px;
       border-radius: 999px;
+      background: rgba(59,130,246,0.18);
+      color: #93c5fd;
+    }
+    .tabs-top {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
     }
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
       gap: 8px;
     }
-    .price { color: #fde047; font-weight: 700; font-size: 14px; }
-    .btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: #fff;
-      font-weight: 600;
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       cursor: pointer;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
-    .btn.secondary { background: #1e293b; }
+    .item.selected {
+      border-color: #60a5fa;
+      background: var(--card-2);
+    }
+    .price { color: #fde047; font-size: 12px; font-weight: 700; }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
-      margin-top: 12px;
+      padding: 13px;
+      margin-top: 10px;
     }
+    label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
     input, textarea {
       width: 100%;
-      background: #0c1326;
+      background: #0b1222;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 11px;
       padding: 10px;
-      margin-top: 6px;
-      margin-bottom: 10px;
+      margin-top: 5px;
       font-family: inherit;
     }
-    .chat-box {
-      max-height: 240px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .msg {
-      padding: 9px 12px;
+    .row { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: 0;
       border-radius: 12px;
-      font-size: 13px;
-      line-height: 1.6;
-      max-width: 88%;
+      padding: 11px 14px;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 100%;
     }
-    .msg.bot { background: #1e293b; align-self: flex-start; }
-    .msg.user { background: #2563eb; align-self: flex-end; }
+    .btn.sec { background: #1f2b45; width: auto; }
+    .preview {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      background: #0b1222;
+    }
+    .msg { font-size: 12px; margin-top: 8px; line-height: 1.6; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: var(--err); }
+    .hidden { display: none; }
     .nav {
       position: fixed;
       bottom: 0; left: 0; right: 0;
-      background: rgba(11,16,32,0.95);
+      background: rgba(9,14,26,0.96);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px;
-      gap: 6px;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px;
+      gap: 5px;
     }
     .nav button {
       background: transparent;
       color: var(--muted);
       border: 0;
-      padding: 8px;
+      padding: 8px 4px;
       border-radius: 10px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .nav button.active {
-      background: rgba(59,130,246,0.2);
-      color: #fff;
-    }
-    .hidden { display: none; }
-    .status { font-size: 12px; color: var(--ok); }
+    .nav button.active { background: rgba(59,130,246,0.22); color: #fff; }
   </style>
 </head>
 <body>
   <div class="header">
     <div>
-      <div id="userName" style="font-weight:700;">کاربر تلگرام</div>
-      <div id="userMeta" style="font-size:12px;color:var(--muted);">CASES US Mini App</div>
+      <div id="tgName" style="font-weight:700;">CASES US</div>
+      <div id="tgMeta" style="font-size:11px;color:var(--muted);">کارت: 6277601368307607 (امینی)</div>
     </div>
-    <span class="badge">هوشمند • آماده</span>
+    <span class="pill">رسید + استعلام ID</span>
   </div>
 
-  <!-- تب فروشگاه یوسی -->
+  <!-- تب ۱: فروشگاه و فروش -->
   <section id="tab-shop">
-    <div class="grid" id="packages"></div>
+    <div class="tabs-top">
+      <button class="chip active" onclick="setCat('uc', this)">خرید یوسی</button>
+      <button class="chip" onclick="setCat('buy_chk', this)">خرید چیکن</button>
+      <button class="chip" onclick="setCat('sell_chk', this)">فروش چیکن به ما</button>
+    </div>
+
+    <div class="grid" id="catalog"></div>
 
     <div class="panel">
-      <div style="font-weight:700;margin-bottom:6px;">ثبت سفارش سریع</div>
-      <label style="font-size:12px;color:var(--muted);">Player ID / شناسه اکانت</label>
-      <input id="playerId" placeholder="مثلاً 5123456789" />
-      <div id="selectedInfo" style="font-size:13px;color:#93c5fd;margin-bottom:10px;">بسته‌ای انتخاب نشده</div>
-      <button class="btn" style="width:100%;" onclick="submitOrder()">ارسال سفارش به ربات</button>
-      <div id="orderStatus" class="status" style="margin-top:8px;"></div>
+      <div style="font-weight:700;">استعلام و تکمیل اطلاعات سفارش</div>
+      <label>آیدی عددی پابجی (Player ID)</label>
+      <div class="row">
+        <input id="pubgId" inputmode="numeric" placeholder="مثلاً 52192704109" oninput="onIdInput()" />
+        <button class="btn sec" onclick="lookupPubgId()">بررسی</button>
+      </div>
+      <div id="idStatus" class="msg"></div>
+
+      <label>اسم اکانت پابجی</label>
+      <input id="pubgName" placeholder="در صورت استعلام موفق، خودکار پر می‌شود" />
+
+      <div id="cardBox" class="hidden">
+        <label>شماره کارت ۱۶ رقمی (برای واریز فروش چیکن)</label>
+        <input id="userCard" inputmode="numeric" placeholder="6037..." />
+      </div>
+
+      <label id="shopReceiptLabel">عکس فیش / رسید واریز (برای خرید اجباری)</label>
+      <input id="shopReceipt" type="file" accept="image/*" onchange="previewFile(this, 'shopPreview')" />
+      <img id="shopPreview" class="preview hidden" alt="پیش‌نمایش رسید" />
+
+      <div id="selectedBox" class="msg" style="color:#93c5fd;">هیچ پکی انتخاب نشده</div>
+      <button class="btn" style="margin-top:8px;" onclick="sendOrder()">ارسال سفارش + رسید به ادمین</button>
+      <div id="orderMsg" class="msg"></div>
     </div>
   </section>
 
-  <!-- تب پشتیبانی هوشمند -->
+  <!-- تب ۲: جوایز رایگان -->
+  <section id="tab-free" class="hidden">
+    <div class="panel">
+      <div style="font-weight:700;margin-bottom:8px;">یوسی و چیکن رایگان (امتیازی)</div>
+      <div class="grid" id="freeList"></div>
+      <label>عکس اسکرین‌شات/توضیح (اختیاری)</label>
+      <input id="freeReceipt" type="file" accept="image/*" onchange="previewFile(this, 'freePreview')" />
+      <img id="freePreview" class="preview hidden" alt="پیش‌نمایش" />
+      <button class="btn" style="margin-top:8px;" onclick="sendFree()">ثبت درخواست جایزه رایگان</button>
+      <div id="freeMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- تب ۳: درآمدزایی -->
+  <section id="tab-earn" class="hidden">
+    <div class="panel">
+      <div style="font-weight:700;margin-bottom:8px;">درآمدزایی و برداشت نقدی</div>
+      <div class="grid" id="wdList"></div>
+      <label>شماره کارت ۱۶ رقمی</label>
+      <input id="wdCard" inputmode="numeric" placeholder="شماره کارت مقصد" />
+      <label>عکس رسید/مدرک (اختیاری)</label>
+      <input id="wdReceipt" type="file" accept="image/*" onchange="previewFile(this, 'wdPreview')" />
+      <img id="wdPreview" class="preview hidden" alt="پیش‌نمایش" />
+      <button class="btn" style="margin-top:8px;" onclick="sendWithdraw()">ثبت درخواست برداشت</button>
+      <div id="wdMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- تب ۴: پشتیبانی -->
   <section id="tab-support" class="hidden">
     <div class="panel">
-      <div style="font-weight:700;margin-bottom:8px;">پشتیبانی هوشمند</div>
-      <div class="chat-box" id="chatBox">
-        <div class="msg bot">سلام! چطور می‌تونم کمکت کنم؟ درباره زمان واریز یوسی، خطای ID یا پیگیری سفارش بپرس.</div>
-      </div>
-      <input id="chatInput" placeholder="سوالت را بنویس..." />
-      <div style="display:flex;gap:8px;">
-        <button class="btn" style="flex:1;" onclick="askSmartBot()">پاسخ هوشمند</button>
-        <button class="btn secondary" onclick="sendTicketToBot()">ارسال به ادمین</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- تب سفارش‌ها و حساب -->
-  <section id="tab-orders" class="hidden">
-    <div class="panel">
-      <div style="font-weight:700;margin-bottom:8px;">سفارش‌های اخیر من</div>
-      <div id="ordersList" style="font-size:13px;color:var(--muted);">هنوز سفارشی ثبت نشده.</div>
+      <div style="font-weight:700;">پشتیبانی و واریز</div>
+      <div class="msg">آیدی پابجی ادمین: <b>52192704109</b> | کارت: <b>6277601368307607</b> (امینی)</div>
+      <label>پیام شما به پشتیبانی</label>
+      <textarea id="supportText" rows="4" placeholder="مشکل یا سوال خود را بنویسید..."></textarea>
+      <label>عکس فیش یا مشکل (اختیاری)</label>
+      <input id="supReceipt" type="file" accept="image/*" onchange="previewFile(this, 'supPreview')" />
+      <img id="supPreview" class="preview hidden" alt="پیش‌نمایش" />
+      <button class="btn" style="margin-top:8px;" onclick="sendSupport()">ارسال به پشتیبانی</button>
+      <div id="supMsg" class="msg"></div>
     </div>
   </section>
 
   <nav class="nav">
-    <button class="active" data-tab="shop" onclick="switchTab('shop', this)">فروشگاه UC</button>
-    <button data-tab="support" onclick="switchTab('support', this)">پشتیبانی</button>
-    <button data-tab="orders" onclick="switchTab('orders', this)">سفارش‌ها</button>
+    <button class="active" onclick="switchTab('shop', this)">فروشگاه</button>
+    <button onclick="switchTab('free', this)">رایگان</button>
+    <button onclick="switchTab('earn', this)">درآمدزایی</button>
+    <button onclick="switchTab('support', this)">پشتیبانی</button>
   </nav>
 
   <script>
+    // در صورت داشتن پروکسی امن (مثل Cloudflare Worker)، آدرسش را اینجا بگذار
+    const PROXY_UPLOAD_URL = ""; // مثال: "https://your-worker.workers.dev/send-photo"
+    const LOOKUP_API_URL = "";   // مثال: "https://your-worker.workers.dev/pubg?id="
+
+    // اگر از پروکسی استفاده نمی‌کنی، برای تست مستقیم (کمتر امن) می‌توانی از رباتت استفاده کنی:
+    const DIRECT_BOT_TOKEN = ""; // پیشنهاد نمی‌شود در ریپوی عمومی بگذاری
+    const ADMIN_CHAT_ID = "8218445560";
+
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
-
     const u = tg?.initDataUnsafe?.user;
     if (u) {
-      document.getElementById("userName").textContent = `${u.first_name || ""} ${u.last_name || ""}`.trim();
-      document.getElementById("userMeta").textContent = `@${u.username || "user"} • ID: ${u.id}`;
+      document.getElementById("tgName").textContent = u.first_name || "کاربر";
+      document.getElementById("tgMeta").textContent = `ID: ${u.id} • کارت: 6277601368307607`;
     }
 
-    const PACKAGES = [
-      { id: "uc60", title: "60 UC", price: "تومان (تنظیم‌پذیر)" },
-      { id: "uc325", title: "325 UC", price: "تومان (تنظیم‌پذیر)" },
-      { id: "uc660", title: "660 UC", price: "تومان (تنظیم‌پذیر)" },
-      { id: "uc1800", title: "1800 UC", price: "تومان (تنظیم‌پذیر)" }
+    const UC_ITEMS = [
+      { id: "uc_10", name: "10 UC", price: 60000 },
+      { id: "uc_60", name: "60 UC", price: 297000 },
+      { id: "uc_120", name: "120 UC", price: 599000 },
+      { id: "uc_180", name: "180 UC", price: 911000 },
+      { id: "uc_240", name: "240 UC", price: 1218000 },
+      { id: "uc_325", name: "325 UC", price: 1560000 },
+      { id: "uc_385", name: "385 UC", price: 1865000 },
+      { id: "uc_660", name: "660 UC", price: 3070000 },
+      { id: "uc_720", name: "720 UC", price: 3385000 },
+      { id: "uc_985", name: "985 UC", price: 4620000 },
+      { id: "uc_1320", name: "1320 UC", price: 6130000 },
+      { id: "uc_1800", name: "1800 UC", price: 7780000 },
+      { id: "uc_2460", name: "2460 UC", price: 10820000 },
+      { id: "uc_3850", name: "3850 UC", price: 15310000 },
+      { id: "uc_5650", name: "5650 UC", price: 23030000 },
+      { id: "uc_8100", name: "8100 UC", price: 30210000 },
+      { id: "uc_16200", name: "16200 UC", price: 60320000 },
     ];
-    let selectedPkg = null;
+    const BUY_CHK = [
+      { id: "cb_1k", name: "1K Chicken", price: 15000 },
+      { id: "cb_15k", name: "15K Chicken", price: 210000 },
+      { id: "cb_35k", name: "35K Chicken", price: 485000 },
+      { id: "cb_60k", name: "60K Chicken", price: 825000 },
+      { id: "cb_100k", name: "100K Chicken", price: 1370000 },
+      { id: "cb_150k", name: "150K Chicken", price: 2050000 },
+      { id: "cb_200k", name: "200K Chicken", price: 2730000 },
+    ];
+    const SELL_CHK = [
+      { id: "cs_1k", name: "1K Chicken", price: 12000 },
+      { id: "cs_15k", name: "15K Chicken", price: 185000 },
+      { id: "cs_35k", name: "35K Chicken", price: 420000 },
+      { id: "cs_60k", name: "60K Chicken", price: 735000 },
+      { id: "cs_100k", name: "100K Chicken", price: 1230000 },
+      { id: "cs_150k", name: "150K Chicken", price: 1850000 },
+      { id: "cs_220k", name: "220K Chicken", price: 2720000 },
+      { id: "cs_300k", name: "300K Chicken", price: 3720000 },
+    ];
+    const FREE_ITEMS = [
+      { id: "free_uc_60", name: "60 UC رایگان", pts: 26 },
+      { id: "free_chk_1k", name: "1K Chicken رایگان", pts: 2 },
+      { id: "free_chk_5k", name: "5K Chicken رایگان", pts: 10 },
+      { id: "free_chk_10k", name: "10K Chicken رایگان", pts: 20 },
+      { id: "free_chk_15k", name: "15K Chicken رایگان", pts: 30 },
+    ];
+    const WD_ITEMS = [
+      { id: "wd_10k", name: "10,000 تومان", pts: 3 },
+      { id: "wd_30k", name: "30,000 تومان", pts: 9 },
+      { id: "wd_50k", name: "50,000 تومان", pts: 15 },
+      { id: "wd_100k", name: "100,000 تومان", pts: 30 },
+      { id: "wd_200k", name: "200,000 تومان", pts: 60 },
+    ];
 
-    const pkgContainer = document.getElementById("packages");
-    PACKAGES.forEach(p => {
-      const el = document.createElement("div");
-      el.className = "card";
-      el.innerHTML = `
-        <div style="font-weight:700;">${p.title}</div>
-        <div class="price">${p.price}</div>
-        <button class="btn" onclick="selectPkg('${p.id}')">انتخاب</button>
-      `;
-      pkgContainer.appendChild(el);
-    });
+    let cat = "uc", selectedItem = null, selectedFree = null, selectedWd = null, lookupTimer = null;
 
-    function selectPkg(id) {
-      selectedPkg = PACKAGES.find(x => x.id === id);
-      document.getElementById("selectedInfo").textContent = `انتخاب‌شده: ${selectedPkg.title}`;
+    function previewFile(input, imgId) {
+      const img = document.getElementById(imgId);
+      const file = input.files?.[0];
+      if (!file) { img.classList.add("hidden"); return; }
+      img.src = URL.createObjectURL(file);
+      img.classList.remove("hidden");
     }
 
-    function loadOrders() {
-      const list = JSON.parse(localStorage.getItem("uc_orders") || "[]");
-      const box = document.getElementById("ordersList");
-      if (!list.length) { box.textContent = "هنوز سفارشی ثبت نشده."; return; }
-      box.innerHTML = list.map(o => `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">• ${o.pkg} | ID: ${o.playerId} | ${o.time}</div>`).join("");
+    function validateIdFormat(pid) {
+      if (!/^\d+$/.test(pid)) return "آیدی عددی فقط باید شامل رقم باشد.";
+      if (pid.length < 7 || pid.length > 12) return "طول آیدی پابجی باید بین ۷ تا ۱۲ رقم باشد.";
+      if (new Set(pid.split("")).size === 1) return "این آیدی معتبر به نظر نمی‌رسد.";
+      return null;
     }
 
-    function submitOrder() {
-      const playerId = document.getElementById("playerId").value.trim();
-      if (!selectedPkg) return alert("ابتدا یک بسته UC انتخاب کن.");
-      if (!playerId) return alert("شناسه اکانت (Player ID) را وارد کن.");
+    function onIdInput() {
+      clearTimeout(lookupTimer);
+      const pid = document.getElementById("pubgId").value.trim();
+      const st = document.getElementById("idStatus");
+      if (!pid) { st.textContent = ""; return; }
+      const err = validateIdFormat(pid);
+      if (err) { st.className = "msg err"; st.textContent = "❌ " + err; return; }
+      st.className = "msg ok"; st.textContent = "✅ فرمت آیدی عددی صحیح است.";
+      lookupTimer = setTimeout(() => lookupPubgId(true), 500);
+    }
 
-      const order = { type: "uc_order", pkg: selectedPkg.title, playerId, time: new Date().toLocaleTimeString("fa-IR") };
-      const list = JSON.parse(localStorage.getItem("uc_orders") || "[]");
-      list.unshift(order);
-      localStorage.setItem("uc_orders", JSON.stringify(list));
-      loadOrders();
+    async function lookupPubgId(silent = false) {
+      const pid = document.getElementById("pubgId").value.trim();
+      const st = document.getElementById("idStatus");
+      const err = validateIdFormat(pid);
+      if (err) { st.className = "msg err"; st.textContent = "❌ " + err; return; }
+      if (!LOOKUP_API_URL) {
+        if (!silent) { st.className = "msg warn"; st.textContent = "⚠️ فرمت درست است؛ API استعلام اسم متصل نیست."; }
+        return;
+      }
+      try {
+        const res = await fetch(LOOKUP_API_URL + encodeURIComponent(pid));
+        const data = await res.json();
+        if (data?.nickname) {
+          document.getElementById("pubgName").value = data.nickname;
+          st.className = "msg ok"; st.textContent = "✅ اکانت: " + data.nickname;
+        }
+      } catch {
+        st.className = "msg warn"; st.textContent = "⚠️ خطا در استعلام؛ نام را دستی وارد کنید.";
+      }
+    }
+
+    async function dispatchToAdmin(payload, fileInputId, statusElId) {
+      const st = document.getElementById(statusElId);
+      const file = document.getElementById(fileInputId)?.files?.[0] || null;
+      const userInfo = u ? `${u.first_name || ""} (@${u.username || "-"}) | ID: ${u.id}` : "مرورگر";
+      const caption =
+        `📩 ${payload.title}\n` +
+        `👤 کاربر: ${userInfo}\n` +
+        (payload.item ? `📦 آیتم: ${payload.item}\n` : "") +
+        (payload.price ? `💰 مبلغ: ${Number(payload.price).toLocaleString("fa-IR")} تومان\n` : "") +
+        (payload.points ? `⭐ امتیاز: ${payload.points}\n` : "") +
+        (payload.pubg_id ? `🎮 ID: ${payload.pubg_id} | نام: ${payload.pubg_name || "-"}\n` : "") +
+        (payload.card ? `💳 کارت: ${payload.card}\n` : "") +
+        (payload.message ? `📝 پیام: ${payload.message}\n` : "");
+
+      let photoSent = false;
+      const endpoint = PROXY_UPLOAD_URL || (DIRECT_BOT_TOKEN ? `https://api.telegram.org/bot${DIRECT_BOT_TOKEN}/sendPhoto` : "");
+
+      if (file && endpoint) {
+        st.className = "msg"; st.textContent = "⏳ در حال ارسال رسید...";
+        const fd = new FormData();
+        fd.append("chat_id", ADMIN_CHAT_ID);
+        fd.append("caption", caption);
+        fd.append("photo", file);
+        try {
+          const r = await fetch(endpoint, { method: "POST", body: fd });
+          photoSent = r.ok;
+        } catch { photoSent = false; }
+      }
 
       if (tg?.sendData) {
-        tg.sendData(JSON.stringify(order));
-        document.getElementById("orderStatus").textContent = "سفارش برای ربات ارسال شد.";
+        tg.sendData(JSON.stringify({ ...payload, photo_sent: photoSent }));
+      }
+
+      if (photoSent) {
+        st.className = "msg ok";
+        st.textContent = "✅ رسید و اطلاعات سفارش با موفقیت به ادمین ارسال شد.";
+      } else if (file) {
+        st.className = "msg warn";
+        st.textContent = "⚠️ اطلاعات سفارش به ربات رفت؛ اما برای ارسال مستقیم عکس از سایت، PROXY_UPLOAD_URL یا DIRECT_BOT_TOKEN را تنظیم کنید.";
       } else {
-        document.getElementById("orderStatus").textContent = "در حالت مرورگر ثبت شد (داخل تلگرام به ربات ارسال می‌شود).";
+        st.className = "msg ok";
+        st.textContent = "✅ درخواست شما ارسال شد.";
       }
     }
 
-    function addMsg(text, who) {
-      const box = document.getElementById("chatBox");
-      const d = document.createElement("div");
-      d.className = `msg ${who}`;
-      d.textContent = text;
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
+    function renderCatalog() {
+      const box = document.getElementById("catalog");
+      const list = cat === "uc" ? UC_ITEMS : cat === "buy_chk" ? BUY_CHK : SELL_CHK;
+      document.getElementById("cardBox").classList.toggle("hidden", cat !== "sell_chk");
+      document.getElementById("shopReceiptLabel").textContent =
+        cat === "sell_chk" ? "عکس رسید/مدرک ارسال چیکن (اختیاری)" : "عکس فیش / رسید واریز (برای خرید اجباری)";
+      selectedItem = null;
+      document.getElementById("selectedBox").textContent = "هیچ پکی انتخاب نشده";
+      box.innerHTML = "";
+      list.forEach(item => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `<div style="font-weight:700;font-size:13px;">${item.name}</div><div class="price">${item.price.toLocaleString("fa-IR")} تومان</div>`;
+        el.onclick = () => {
+          document.querySelectorAll("#catalog .item").forEach(x => x.classList.remove("selected"));
+          el.classList.add("selected");
+          selectedItem = item;
+          document.getElementById("selectedBox").textContent = `انتخاب‌شده: ${item.name} (${item.price.toLocaleString("fa-IR")} تومان)`;
+        };
+        box.appendChild(el);
+      });
     }
 
-    function askSmartBot() {
-      const input = document.getElementById("chatInput");
-      const q = input.value.trim();
-      if (!q) return;
-      addMsg(q, "user");
-      input.value = "";
-
-      let reply = "سوال شما ثبت شد. برای پیگیری دقیق‌تر می‌تونید دکمه «ارسال به ادمین» رو بزنید.";
-      if (q.includes("یوسی") || q.includes("uc") || q.includes("واریز")) {
-        reply = "واریز یوسی معمولاً بعد از تایید سفارش انجام می‌شه؛ فقط Player ID رو بدون غلط وارد کن.";
-      } else if (q.includes("پشتیبانی") || q.includes("ادمین") || q.includes("تاخیر")) {
-        reply = "اگر سفارشت معطل شده، شناسه اکانت رو بفرست و «ارسال به ادمین» رو بزن.";
-      }
-      setTimeout(() => addMsg(reply, "bot"), 250);
+    function setCat(nextCat, btn) {
+      cat = nextCat;
+      document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCatalog();
     }
 
-    function sendTicketToBot() {
-      const q = document.getElementById("chatInput").value.trim() || "درخواست پشتیبانی از مینی‌اپ";
-      if (tg?.sendData) {
-        tg.sendData(JSON.stringify({ type: "support_ticket", message: q }));
-        addMsg("تیکت شما به ربات ارسال شد.", "bot");
-      } else {
-        addMsg("ارسال مستقیم به ربات فقط از داخل تلگرام کار می‌کند.", "bot");
-      }
+    function sendOrder() {
+      const pid = document.getElementById("pubgId").value.trim();
+      const pname = document.getElementById("pubgName").value.trim();
+      const ucard = document.getElementById("userCard").value.replace(/[\s-]/g, "").trim();
+      const file = document.getElementById("shopReceipt").files?.[0];
+      const msg = document.getElementById("orderMsg");
+
+      if (!selectedItem) { msg.className = "msg err"; msg.textContent = "ابتدا یک پک انتخاب کنید."; return; }
+      const err = validateIdFormat(pid);
+      if (err) { msg.className = "msg err"; msg.textContent = err; return; }
+      if (cat !== "sell_chk" && !file) { msg.className = "msg err"; msg.textContent = "لطفاً عکس فیش/رسید را انتخاب کنید."; return; }
+      if (cat === "sell_chk" && !/^\d{16}$/.test(ucard)) { msg.className = "msg err"; msg.textContent = "شماره کارت ۱۶ رقمی معتبر وارد کنید."; return; }
+
+      dispatchToAdmin({
+        type: cat === "uc" ? "uc_order" : cat === "buy_chk" ? "chicken_buy" : "chicken_sell",
+        title: cat === "uc" ? "خرید یوسی" : cat === "buy_chk" ? "خرید چیکن" : "فروش چیکن",
+        item: selectedItem.name,
+        price: selectedItem.price,
+        pubg_id: pid,
+        pubg_name: pname,
+        card: ucard,
+      }, "shopReceipt", "orderMsg");
+    }
+
+    function renderRewards() {
+      const fbox = document.getElementById("freeList");
+      FREE_ITEMS.forEach(it => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `<div style="font-weight:700;font-size:13px;">${it.name}</div><div class="price">${it.pts} امتیاز</div>`;
+        el.onclick = () => {
+          document.querySelectorAll("#freeList .item").forEach(x => x.classList.remove("selected"));
+          el.classList.add("selected");
+          selectedFree = it;
+        };
+        fbox.appendChild(el);
+      });
+
+      const wbox = document.getElementById("wdList");
+      WD_ITEMS.forEach(it => {
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `<div style="font-weight:700;font-size:13px;">${it.name}</div><div class="price">${it.pts} امتیاز</div>`;
+        el.onclick = () => {
+          document.querySelectorAll("#wdList .item").forEach(x => x.classList.remove("selected"));
+          el.classList.add("selected");
+          selectedWd = it;
+        };
+        wbox.appendChild(el);
+      });
+    }
+
+    function sendFree() {
+      if (!selectedFree) return alert("یک جایزه انتخاب کنید.");
+      dispatchToAdmin({ type: "free_reward", title: "جایزه رایگان", item: selectedFree.name, points: selectedFree.pts }, "freeReceipt", "freeMsg");
+    }
+
+    function sendWithdraw() {
+      const card = document.getElementById("wdCard").value.replace(/[\s-]/g, "").trim();
+      if (!selectedWd) return alert("پله برداشت را انتخاب کنید.");
+      if (!/^\d{16}$/.test(card)) return alert("شماره کارت باید ۱۶ رقم باشد.");
+      dispatchToAdmin({ type: "withdraw", title: "درخواست درآمدزایی", item: selectedWd.name, points: selectedWd.pts, card }, "wdReceipt", "wdMsg");
+    }
+
+    function sendSupport() {
+      const text = document.getElementById("supportText").value.trim();
+      const file = document.getElementById("supReceipt").files?.[0];
+      if (!text && !file) return alert("پیام یا عکس را وارد کنید.");
+      dispatchToAdmin({ type: "support", title: "پشتیبانی", message: text }, "supReceipt", "supMsg");
     }
 
     function switchTab(name, btn) {
-      ["shop", "support", "orders"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+      ["shop", "free", "earn", "support"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
       document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      if (name === "orders") loadOrders();
     }
 
-    loadOrders();
+    renderCatalog();
+    renderRewards();
   </script>
 </body>
 </html>
