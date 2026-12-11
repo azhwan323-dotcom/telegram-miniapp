@@ -3,45 +3,289 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مینی‌اپ من</title>
+  <title>CASES US — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --accent: #3b82f6;
+      --accent-2: #8b5cf6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --border: rgba(255,255,255,0.09);
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: sans-serif;
-      background: #111827;
-      color: #fff;
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1d2951, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 86px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-size: 12px;
+      background: rgba(59,130,246,0.18);
+      color: #93c5fd;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      gap: 16px;
-      text-align: center;
+      gap: 8px;
     }
-    button {
-      padding: 12px 24px;
-      border: none;
-      border-radius: 10px;
-      background: #2563eb;
+    .price { color: #fde047; font-weight: 700; font-size: 14px; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 12px;
       color: #fff;
-      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .btn.secondary { background: #1e293b; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    input, textarea {
+      width: 100%;
+      background: #0c1326;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    .chat-box {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      max-width: 88%;
+    }
+    .msg.bot { background: #1e293b; align-self: flex-start; }
+    .msg.user { background: #2563eb; align-self: flex-end; }
+    .nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(11,16,32,0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px;
+      gap: 6px;
+    }
+    .nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 600;
       cursor: pointer;
     }
+    .nav button.active {
+      background: rgba(59,130,246,0.2);
+      color: #fff;
+    }
+    .hidden { display: none; }
+    .status { font-size: 12px; color: var(--ok); }
   </style>
 </head>
 <body>
-  <h2 id="user">در حال بارگذاری...</h2>
-  <button onclick="Telegram.WebApp.close()">بستن مینی‌اپ</button>
+  <div class="header">
+    <div>
+      <div id="userName" style="font-weight:700;">کاربر تلگرام</div>
+      <div id="userMeta" style="font-size:12px;color:var(--muted);">CASES US Mini App</div>
+    </div>
+    <span class="badge">هوشمند • آماده</span>
+  </div>
+
+  <!-- تب فروشگاه یوسی -->
+  <section id="tab-shop">
+    <div class="grid" id="packages"></div>
+
+    <div class="panel">
+      <div style="font-weight:700;margin-bottom:6px;">ثبت سفارش سریع</div>
+      <label style="font-size:12px;color:var(--muted);">Player ID / شناسه اکانت</label>
+      <input id="playerId" placeholder="مثلاً 5123456789" />
+      <div id="selectedInfo" style="font-size:13px;color:#93c5fd;margin-bottom:10px;">بسته‌ای انتخاب نشده</div>
+      <button class="btn" style="width:100%;" onclick="submitOrder()">ارسال سفارش به ربات</button>
+      <div id="orderStatus" class="status" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- تب پشتیبانی هوشمند -->
+  <section id="tab-support" class="hidden">
+    <div class="panel">
+      <div style="font-weight:700;margin-bottom:8px;">پشتیبانی هوشمند</div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">سلام! چطور می‌تونم کمکت کنم؟ درباره زمان واریز یوسی، خطای ID یا پیگیری سفارش بپرس.</div>
+      </div>
+      <input id="chatInput" placeholder="سوالت را بنویس..." />
+      <div style="display:flex;gap:8px;">
+        <button class="btn" style="flex:1;" onclick="askSmartBot()">پاسخ هوشمند</button>
+        <button class="btn secondary" onclick="sendTicketToBot()">ارسال به ادمین</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- تب سفارش‌ها و حساب -->
+  <section id="tab-orders" class="hidden">
+    <div class="panel">
+      <div style="font-weight:700;margin-bottom:8px;">سفارش‌های اخیر من</div>
+      <div id="ordersList" style="font-size:13px;color:var(--muted);">هنوز سفارشی ثبت نشده.</div>
+    </div>
+  </section>
+
+  <nav class="nav">
+    <button class="active" data-tab="shop" onclick="switchTab('shop', this)">فروشگاه UC</button>
+    <button data-tab="support" onclick="switchTab('support', this)">پشتیبانی</button>
+    <button data-tab="orders" onclick="switchTab('orders', this)">سفارش‌ها</button>
+  </nav>
 
   <script>
-    const tg = Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    const u = tg.initDataUnsafe?.user;
-    document.getElementById("user").textContent = u
-      ? `سلام ${u.first_name} 👋`
-      : "مینی‌اپ تلگرام آماده است";
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const u = tg?.initDataUnsafe?.user;
+    if (u) {
+      document.getElementById("userName").textContent = `${u.first_name || ""} ${u.last_name || ""}`.trim();
+      document.getElementById("userMeta").textContent = `@${u.username || "user"} • ID: ${u.id}`;
+    }
+
+    const PACKAGES = [
+      { id: "uc60", title: "60 UC", price: "تومان (تنظیم‌پذیر)" },
+      { id: "uc325", title: "325 UC", price: "تومان (تنظیم‌پذیر)" },
+      { id: "uc660", title: "660 UC", price: "تومان (تنظیم‌پذیر)" },
+      { id: "uc1800", title: "1800 UC", price: "تومان (تنظیم‌پذیر)" }
+    ];
+    let selectedPkg = null;
+
+    const pkgContainer = document.getElementById("packages");
+    PACKAGES.forEach(p => {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <div style="font-weight:700;">${p.title}</div>
+        <div class="price">${p.price}</div>
+        <button class="btn" onclick="selectPkg('${p.id}')">انتخاب</button>
+      `;
+      pkgContainer.appendChild(el);
+    });
+
+    function selectPkg(id) {
+      selectedPkg = PACKAGES.find(x => x.id === id);
+      document.getElementById("selectedInfo").textContent = `انتخاب‌شده: ${selectedPkg.title}`;
+    }
+
+    function loadOrders() {
+      const list = JSON.parse(localStorage.getItem("uc_orders") || "[]");
+      const box = document.getElementById("ordersList");
+      if (!list.length) { box.textContent = "هنوز سفارشی ثبت نشده."; return; }
+      box.innerHTML = list.map(o => `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);">• ${o.pkg} | ID: ${o.playerId} | ${o.time}</div>`).join("");
+    }
+
+    function submitOrder() {
+      const playerId = document.getElementById("playerId").value.trim();
+      if (!selectedPkg) return alert("ابتدا یک بسته UC انتخاب کن.");
+      if (!playerId) return alert("شناسه اکانت (Player ID) را وارد کن.");
+
+      const order = { type: "uc_order", pkg: selectedPkg.title, playerId, time: new Date().toLocaleTimeString("fa-IR") };
+      const list = JSON.parse(localStorage.getItem("uc_orders") || "[]");
+      list.unshift(order);
+      localStorage.setItem("uc_orders", JSON.stringify(list));
+      loadOrders();
+
+      if (tg?.sendData) {
+        tg.sendData(JSON.stringify(order));
+        document.getElementById("orderStatus").textContent = "سفارش برای ربات ارسال شد.";
+      } else {
+        document.getElementById("orderStatus").textContent = "در حالت مرورگر ثبت شد (داخل تلگرام به ربات ارسال می‌شود).";
+      }
+    }
+
+    function addMsg(text, who) {
+      const box = document.getElementById("chatBox");
+      const d = document.createElement("div");
+      d.className = `msg ${who}`;
+      d.textContent = text;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askSmartBot() {
+      const input = document.getElementById("chatInput");
+      const q = input.value.trim();
+      if (!q) return;
+      addMsg(q, "user");
+      input.value = "";
+
+      let reply = "سوال شما ثبت شد. برای پیگیری دقیق‌تر می‌تونید دکمه «ارسال به ادمین» رو بزنید.";
+      if (q.includes("یوسی") || q.includes("uc") || q.includes("واریز")) {
+        reply = "واریز یوسی معمولاً بعد از تایید سفارش انجام می‌شه؛ فقط Player ID رو بدون غلط وارد کن.";
+      } else if (q.includes("پشتیبانی") || q.includes("ادمین") || q.includes("تاخیر")) {
+        reply = "اگر سفارشت معطل شده، شناسه اکانت رو بفرست و «ارسال به ادمین» رو بزن.";
+      }
+      setTimeout(() => addMsg(reply, "bot"), 250);
+    }
+
+    function sendTicketToBot() {
+      const q = document.getElementById("chatInput").value.trim() || "درخواست پشتیبانی از مینی‌اپ";
+      if (tg?.sendData) {
+        tg.sendData(JSON.stringify({ type: "support_ticket", message: q }));
+        addMsg("تیکت شما به ربات ارسال شد.", "bot");
+      } else {
+        addMsg("ارسال مستقیم به ربات فقط از داخل تلگرام کار می‌کند.", "bot");
+      }
+    }
+
+    function switchTab(name, btn) {
+      ["shop", "support", "orders"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "orders") loadOrders();
+    }
+
+    loadOrders();
   </script>
 </body>
 </html>
